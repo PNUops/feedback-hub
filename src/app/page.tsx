@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { filterFromParams, listFeedbacks, getStatusCounts } from "@/lib/queries";
 import { isAdminServer } from "@/lib/auth";
-import { STATUS_LABEL, ALL_STATUS_ORDER } from "@/lib/status";
+import { STATUS_GROUPS } from "@/lib/status";
 import { FilterBar } from "@/components/filter-bar";
 import { ListToolbar } from "@/components/list-toolbar";
 import { FeedbackRow } from "@/components/feedback-row";
@@ -31,6 +31,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const activeStatus = sp.get("status");
 
   // 상태 타일 링크는 현재 필터(프로젝트/분류/검색)를 유지하고 status만 바꾼다.
+  // 그룹 타일은 소속 상태 전부를 CSV로 넘긴다(예: DEPLOYED,PROC_DONE).
   const withStatus = (s: string | null) => {
     const next = new URLSearchParams(sp.toString());
     if (s) next.set("status", s);
@@ -40,30 +41,34 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     return qs ? `/?${qs}` : "/";
   };
 
+  const tiles = [
+    { label: "전체", href: withStatus(null), count: stats.total, active: !activeStatus },
+    ...STATUS_GROUPS.map((g) => {
+      const key = g.statuses.join(",");
+      return {
+        label: g.label,
+        href: withStatus(key),
+        count: g.statuses.reduce((n, s) => n + (stats.byStatus[s] ?? 0), 0),
+        active: activeStatus === key,
+      };
+    }),
+  ];
+
   return (
     <div className="space-y-5">
       <FilterBar projects={projects} labels={labels} />
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-        <Link
-          href={withStatus(null)}
-          className={`rounded-xl border px-2 py-3 text-center transition ${
-            !activeStatus ? "border-primary bg-primary/5" : "bg-white hover:bg-slate-50"
-          }`}
-        >
-          <div className="text-xl font-bold tabular-nums">{stats.total}</div>
-          <div className="text-xs text-slate-500 mt-0.5">전체</div>
-        </Link>
-        {ALL_STATUS_ORDER.map((s) => (
+      <div className="flex flex-wrap gap-2">
+        {tiles.map((t) => (
           <Link
-            key={s}
-            href={withStatus(s)}
-            className={`rounded-xl border px-2 py-3 text-center transition ${
-              activeStatus === s ? "border-primary bg-primary/5" : "bg-white hover:bg-slate-50"
+            key={t.label}
+            href={t.href}
+            className={`flex-1 min-w-[6rem] rounded-xl border px-2 py-3 text-center transition ${
+              t.active ? "border-primary bg-primary/5" : "bg-white hover:bg-slate-50"
             }`}
           >
-            <div className="text-xl font-bold tabular-nums">{stats.byStatus[s] ?? 0}</div>
-            <div className="text-xs text-slate-500 mt-0.5 whitespace-nowrap">{STATUS_LABEL[s]}</div>
+            <div className="text-xl font-bold tabular-nums">{t.count}</div>
+            <div className="text-xs text-slate-500 mt-0.5 whitespace-nowrap">{t.label}</div>
           </Link>
         ))}
       </div>

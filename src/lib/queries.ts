@@ -9,7 +9,7 @@ const CLOSED: Status[] = ["DEPLOYED", "PROC_DONE", "REJECTED", "WITHDRAWN"];
 export type FeedbackFilter = {
   projectIds?: number[];
   state?: string;
-  status?: string;
+  status?: string[];
   assignee?: string;
   author?: string;
   labels?: string[];
@@ -38,7 +38,7 @@ export function filterFromParams(sp: URLSearchParams): FeedbackFilter {
   return {
     projectIds: projects?.length ? projects : undefined,
     state: sp.get("state") ?? "all",
-    status: sp.get("status") ?? undefined,
+    status: sp.get("status")?.split(",").filter(Boolean),
     assignee: sp.get("assignee") ?? undefined,
     author: sp.get("author") ?? undefined,
     labels: sp.get("labels")?.split(",").filter(Boolean),
@@ -59,7 +59,7 @@ export async function listFeedbacks(
   if (f.projectIds?.length) where.projectId = { in: f.projectIds };
   if (f.state === "open") where.status = { in: OPEN };
   else if (f.state === "closed") where.status = { in: CLOSED };
-  if (f.status) where.status = f.status as Status;
+  if (f.status?.length) where.status = { in: f.status as Status[] };
   if (f.assignee) where.assignee = f.assignee;
   if (f.author) where.authorName = f.author;
   for (const name of f.labels ?? []) and.push({ labels: { some: { name } } });

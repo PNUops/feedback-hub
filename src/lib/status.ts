@@ -28,22 +28,36 @@ export const STATUS_STYLE: Record<Status, string> = {
   WITHDRAWN: "bg-slate-100 text-slate-500 border-slate-200",
 };
 
-// 개발자가 지정하는 상태(철회는 작성자만). 개발 계열 뒤에 진행 계열을 둔다.
+// 개발자가 지정하는 상태(철회는 작성자만).
+// 단계별로 개발·진행을 교차 배치하고, 왼쪽일수록 초기 단계(열림이 모두 닫힘보다 앞).
 export const STATUS_ORDER: Status[] = [
   "RECEIVED",
   "REVIEWING",
   "PLANNED",
-  "IN_PROGRESS",
-  "DONE",
-  "DEPLOYED",
   "PROC_PLANNED",
+  "IN_PROGRESS",
   "PROC_ONGOING",
+  "DONE",
   "PROC_DONE",
+  "DEPLOYED",
   "REJECTED",
 ];
 
 // 요약 타일용(철회 포함).
 export const ALL_STATUS_ORDER: Status[] = [...STATUS_ORDER, "WITHDRAWN"];
+
+// 대시보드 타일용 그룹. 상태 값은 그대로 두되, 집계 화면에서만 개발·진행을
+// 단계로 묶어 보여준다. 왼쪽일수록 초기 단계(열림이 전부 닫힘보다 앞).
+export type StatusGroup = { label: string; statuses: Status[] };
+export const STATUS_GROUPS: StatusGroup[] = [
+  { label: "접수", statuses: ["RECEIVED"] },
+  { label: "검토", statuses: ["REVIEWING"] },
+  { label: "예정", statuses: ["PLANNED", "PROC_PLANNED"] },
+  { label: "진행", statuses: ["IN_PROGRESS", "PROC_ONGOING"] },
+  { label: "완료", statuses: ["DONE", "DEPLOYED", "PROC_DONE"] },
+  { label: "보류", statuses: ["REJECTED"] },
+  { label: "철회", statuses: ["WITHDRAWN"] },
+];
 
 const CLOSED: Status[] = ["DEPLOYED", "PROC_DONE", "REJECTED", "WITHDRAWN"];
 
