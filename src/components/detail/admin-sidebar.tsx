@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import type { Status, Priority } from "@prisma/client";
 import { useApp } from "@/components/app-provider";
 import { apiSend } from "@/lib/api";
-import { STATUS_LABEL, STATUS_ORDER, PRIORITY_LABEL } from "@/lib/status";
+import { STATUS_LABEL, STATUS_ORDER, PRIORITY_LABEL, usesPlannedDate } from "@/lib/status";
 import { LabelChip } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,7 +68,7 @@ export function AdminSidebar({
       () =>
         apiSend("PATCH", `/api/feedbacks/${feedback.id}/status`, {
           status,
-          plannedDate: status === "PLANNED" && plannedDate ? new Date(plannedDate).toISOString() : null,
+          plannedDate: usesPlannedDate(status) && plannedDate ? new Date(plannedDate).toISOString() : null,
           resolutionNote: note || null,
           actorName: ensureName(),
         }),
@@ -116,7 +116,7 @@ export function AdminSidebar({
             ))}
           </SelectContent>
         </Select>
-        {status === "PLANNED" && (
+        {usesPlannedDate(status) && (
           <div className="space-y-1">
             <Label className="text-xs text-slate-500">예정일</Label>
             <Input type="date" value={plannedDate} onChange={(e) => setPlannedDate(e.target.value)} />

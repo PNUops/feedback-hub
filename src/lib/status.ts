@@ -7,6 +7,9 @@ export const STATUS_LABEL: Record<Status, string> = {
   IN_PROGRESS: "개발 중",
   DONE: "개발 완료",
   DEPLOYED: "배포 완료",
+  PROC_PLANNED: "진행 예정",
+  PROC_ONGOING: "진행 중",
+  PROC_DONE: "진행 완료",
   REJECTED: "보류",
   WITHDRAWN: "철회",
 };
@@ -18,11 +21,14 @@ export const STATUS_STYLE: Record<Status, string> = {
   IN_PROGRESS: "bg-blue-100 text-blue-800 border-blue-200",
   DONE: "bg-teal-100 text-teal-800 border-teal-200",
   DEPLOYED: "bg-green-100 text-green-800 border-green-200",
+  PROC_PLANNED: "bg-sky-100 text-sky-800 border-sky-200",
+  PROC_ONGOING: "bg-cyan-100 text-cyan-800 border-cyan-200",
+  PROC_DONE: "bg-emerald-100 text-emerald-800 border-emerald-200",
   REJECTED: "bg-rose-100 text-rose-800 border-rose-200",
   WITHDRAWN: "bg-slate-100 text-slate-500 border-slate-200",
 };
 
-// 개발자가 지정하는 상태(철회는 작성자만).
+// 개발자가 지정하는 상태(철회는 작성자만). 개발 계열 뒤에 진행 계열을 둔다.
 export const STATUS_ORDER: Status[] = [
   "RECEIVED",
   "REVIEWING",
@@ -30,16 +36,24 @@ export const STATUS_ORDER: Status[] = [
   "IN_PROGRESS",
   "DONE",
   "DEPLOYED",
+  "PROC_PLANNED",
+  "PROC_ONGOING",
+  "PROC_DONE",
   "REJECTED",
 ];
 
 // 요약 타일용(철회 포함).
 export const ALL_STATUS_ORDER: Status[] = [...STATUS_ORDER, "WITHDRAWN"];
 
-const CLOSED: Status[] = ["DEPLOYED", "REJECTED", "WITHDRAWN"];
+const CLOSED: Status[] = ["DEPLOYED", "PROC_DONE", "REJECTED", "WITHDRAWN"];
 
 export function isClosed(status: Status): boolean {
   return CLOSED.includes(status);
+}
+
+// 예정일(plannedDate)을 쓰는 상태 — 개발/진행 두 계열의 "예정".
+export function usesPlannedDate(status: Status): boolean {
+  return status === "PLANNED" || status === "PROC_PLANNED";
 }
 
 export function stateLabel(status: Status): "열림" | "닫힘" {
