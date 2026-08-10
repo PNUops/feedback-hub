@@ -319,7 +319,7 @@ export function FeedbackDetail({ id }: { id: number }) {
               </div>
               {detail.plannedDate && (
                 <div>
-                  <div className="text-slate-400 text-xs mb-0.5">개발 예정일</div>
+                  <div className="text-slate-400 text-xs mb-0.5">예정일</div>
                   {format(new Date(detail.plannedDate), "yyyy-MM-dd")}
                 </div>
               )}

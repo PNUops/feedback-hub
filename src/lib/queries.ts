@@ -3,8 +3,8 @@ import { prisma } from "./prisma";
 import { isClosed } from "./status";
 import { listSelect, toListItem, type FeedbackListItem } from "./serialize";
 
-const OPEN: Status[] = ["RECEIVED", "REVIEWING", "PLANNED", "IN_PROGRESS", "DONE"];
-const CLOSED: Status[] = ["DEPLOYED", "REJECTED", "WITHDRAWN"];
+const OPEN: Status[] = ["RECEIVED", "REVIEWING", "PLANNED", "IN_PROGRESS", "DONE", "PROC_PLANNED", "PROC_ONGOING"];
+const CLOSED: Status[] = ["DEPLOYED", "PROC_DONE", "REJECTED", "WITHDRAWN"];
 
 export type FeedbackFilter = {
   projectIds?: number[];

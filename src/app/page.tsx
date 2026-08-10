@@ -44,7 +44,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <div className="space-y-5">
       <FilterBar projects={projects} labels={labels} />
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
         <Link
           href={withStatus(null)}
           className={`rounded-xl border px-2 py-3 text-center transition ${

@@ -5,7 +5,18 @@ import { isClosed, STATUS_LABEL } from "@/lib/status";
 import { sendMail, feedbackUrl } from "@/lib/mailer";
 
 const schema = z.object({
-  status: z.enum(["RECEIVED", "REVIEWING", "PLANNED", "IN_PROGRESS", "DONE", "DEPLOYED", "REJECTED"]),
+  status: z.enum([
+    "RECEIVED",
+    "REVIEWING",
+    "PLANNED",
+    "IN_PROGRESS",
+    "DONE",
+    "DEPLOYED",
+    "PROC_PLANNED",
+    "PROC_ONGOING",
+    "PROC_DONE",
+    "REJECTED",
+  ]),
   plannedDate: z.string().datetime().nullable().optional(),
   resolutionNote: z.string().max(5000).nullable().optional(),
   actorName: z.string().max(50).optional(),
