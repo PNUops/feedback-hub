@@ -10,7 +10,7 @@ export const STATUS_LABEL: Record<Status, string> = {
   PROC_PLANNED: "진행 예정",
   PROC_ONGOING: "진행 중",
   PROC_DONE: "진행 완료",
-  REJECTED: "보류",
+  REJECTED: "종료",
   WITHDRAWN: "철회",
 };
 
@@ -24,7 +24,7 @@ export const STATUS_STYLE: Record<Status, string> = {
   PROC_PLANNED: "bg-sky-100 text-sky-800 border-sky-200",
   PROC_ONGOING: "bg-cyan-100 text-cyan-800 border-cyan-200",
   PROC_DONE: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  REJECTED: "bg-rose-100 text-rose-800 border-rose-200",
+  REJECTED: "bg-stone-100 text-stone-700 border-stone-200",
   WITHDRAWN: "bg-slate-100 text-slate-500 border-slate-200",
 };
 
@@ -55,7 +55,7 @@ export const STATUS_GROUPS: StatusGroup[] = [
   { label: "예정", statuses: ["PLANNED", "PROC_PLANNED"] },
   { label: "진행", statuses: ["IN_PROGRESS", "PROC_ONGOING"] },
   { label: "완료", statuses: ["DONE", "DEPLOYED", "PROC_DONE"] },
-  { label: "보류", statuses: ["REJECTED"] },
+  { label: "종료", statuses: ["REJECTED"] },
   { label: "철회", statuses: ["WITHDRAWN"] },
 ];
 
