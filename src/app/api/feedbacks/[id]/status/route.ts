@@ -2,6 +2,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { isClosed, STATUS_LABEL } from "@/lib/status";
+import { ensureAssignee } from "@/lib/assign";
 import { sendMail, feedbackUrl } from "@/lib/mailer";
 
 const schema = z.object({
@@ -33,7 +34,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const current = await prisma.feedback.findUnique({
     where: { id: Number(id) },
-    select: { status: true, authorEmail: true, number: true, title: true },
+    select: { status: true, assignee: true, authorEmail: true, number: true, title: true },
   });
   if (!current) return Response.json({ error: "없는 피드백입니다." }, { status: 404 });
 
@@ -41,6 +42,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const nowClosed = isClosed(d.status);
 
   await prisma.$transaction(async (tx) => {
+    // 처리 전에 담당자 없으면 처리한 개발자를 담당자로 지정.
+    await ensureAssignee(tx, Number(id), current.assignee, actor);
     await tx.feedback.update({
       where: { id: Number(id) },
       data: {
