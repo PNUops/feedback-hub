@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { canViewFeedback } from "@/lib/auth";
+import { canViewFeedback, isAdmin } from "@/lib/auth";
+import { ensureAssignee } from "@/lib/assign";
 import { sendMail, feedbackUrl } from "@/lib/mailer";
 import { randomNick } from "@/lib/nickname";
 
 async function loadGuarded(req: Request, id: number) {
   const fb = await prisma.feedback.findUnique({
     where: { id },
-    select: { id: true, isPrivate: true, accessPasswordHash: true, authorEmail: true, authorName: true, number: true },
+    select: { id: true, isPrivate: true, accessPasswordHash: true, authorEmail: true, authorName: true, assignee: true, number: true },
   });
   if (!fb) return { error: Response.json({ error: "없는 피드백입니다." }, { status: 404 }) };
   if (!(await canViewFeedback(req, fb))) return { error: Response.json({ error: "열람 권한이 없습니다." }, { status: 401 }) };
@@ -55,12 +56,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const authorName = parsed.data.authorName?.trim() || randomNick();
   const authorEmail = parsed.data.authorEmail?.trim() || null;
-  const comment = await prisma.comment.create({
-    data: { feedbackId, authorName, authorEmail, content: parsed.data.content },
+  const fb = g.fb!;
+  const comment = await prisma.$transaction(async (tx) => {
+    // 개발자 권한으로 응답하면, 처리 전에 담당자 없을 때 그 사람을 담당자로 지정.
+    if (isAdmin(req)) await ensureAssignee(tx, feedbackId, fb.assignee, authorName);
+    return tx.comment.create({
+      data: { feedbackId, authorName, authorEmail, content: parsed.data.content },
+    });
   });
 
   // 스레드 참여자(피드백 작성자 + 다른 댓글 작성자) 이메일로 알림. 본인 제외.
-  const fb = g.fb!;
   const others = await prisma.comment.findMany({
     where: { feedbackId, authorEmail: { not: null } },
     select: { authorEmail: true },
