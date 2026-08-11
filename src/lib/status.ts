@@ -51,12 +51,9 @@ export const ALL_STATUS_ORDER: Status[] = [...STATUS_ORDER, "WITHDRAWN"];
 export type StatusGroup = { label: string; statuses: Status[] };
 export const STATUS_GROUPS: StatusGroup[] = [
   { label: "접수", statuses: ["RECEIVED"] },
-  { label: "검토", statuses: ["REVIEWING"] },
-  { label: "예정", statuses: ["PLANNED", "PROC_PLANNED"] },
+  { label: "검토", statuses: ["REVIEWING", "PLANNED", "PROC_PLANNED"] },
   { label: "진행", statuses: ["IN_PROGRESS", "PROC_ONGOING"] },
-  { label: "완료", statuses: ["DONE", "DEPLOYED", "PROC_DONE"] },
-  { label: "종료", statuses: ["REJECTED"] },
-  { label: "철회", statuses: ["WITHDRAWN"] },
+  { label: "완료", statuses: ["DONE", "DEPLOYED", "PROC_DONE", "REJECTED", "WITHDRAWN"] },
 ];
 
 const CLOSED: Status[] = ["DEPLOYED", "PROC_DONE", "REJECTED", "WITHDRAWN"];
